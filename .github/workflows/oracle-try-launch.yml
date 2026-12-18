@@ -1,0 +1,35 @@
+name: Oracle VM Launch (ARMED - manual only)
+on:
+  workflow_dispatch:        # schedule FIRE pe add hoga
+
+jobs:
+  try-launch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install OCI CLI
+        run: pip install --quiet oci-cli
+      - name: Write OCI config
+        run: |
+          mkdir -p "$HOME/.oci"
+          printf '%s' "${{ secrets.OCI_API_KEY }}" > "$HOME/.oci/key.pem"
+          chmod 600 "$HOME/.oci/key.pem"
+          cat > "$HOME/.oci/config" <<EOF
+          [DEFAULT]
+          user=${{ secrets.OCI_USER_OCID }}
+          fingerprint=${{ secrets.OCI_FINGERPRINT }}
+          tenancy=${{ secrets.OCI_TENANCY_OCID }}
+          region=${{ secrets.OCI_REGION }}
+          key_file=$HOME/.oci/key.pem
+          EOF
+          chmod 600 "$HOME/.oci/config"
+      - name: Try launch rexorareve-oci
+        env:
+          SUBNET_ID: ${{ secrets.OCI_SUBNET_ID }}
+          IMAGE_ID: ${{ secrets.OCI_IMAGE_ID }}
+          SSH_PUB: ${{ secrets.SSH_PUBLIC_KEY }}
+          COMPARTMENT: ${{ secrets.OCI_TENANCY_OCID }}
+        run: bash scripts/try_launch.sh
