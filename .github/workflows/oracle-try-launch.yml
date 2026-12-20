@@ -1,6 +1,8 @@
-name: Oracle VM Launch (ARMED - manual only)
+name: Oracle VM Launch (LIVE)
 on:
-  workflow_dispatch:        # schedule FIRE pe add hoga
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
 
 jobs:
   try-launch:
