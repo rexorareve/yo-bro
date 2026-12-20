@@ -19,6 +19,7 @@ OUT=$(oci compute instance launch \
   --subnet-id "$SUBNET_ID" \
   --assign-public-ip true \
   --display-name "$NAME" \
+  --boot-volume-size-in-gbs 200 \
   --metadata "{\"ssh_authorized_keys\":\"$SSH_PUB\"}" \
   --output json 2>&1)
 if echo "$OUT" | grep -q '"id"'; then
