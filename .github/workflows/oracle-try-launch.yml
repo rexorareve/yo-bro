@@ -1,13 +1,13 @@
-name: Oracle VM Launch (LIVE)
+name: Oracle VM Launch (LIVE LOOP)
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "0 */6 * * *"      # har 6 ghante — andar loop 5h40m chalta hai
   workflow_dispatch:
 
 jobs:
   try-launch:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 360        # 6 ghante max job
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -28,10 +28,13 @@ jobs:
           key_file=$HOME/.oci/key.pem
           EOF
           chmod 600 "$HOME/.oci/config"
-      - name: Try launch rexorareve-oci
+      - name: Retry loop (5h40m)
         env:
           SUBNET_ID: ${{ secrets.OCI_SUBNET_ID }}
           IMAGE_ID: ${{ secrets.OCI_IMAGE_ID }}
           SSH_PUB: ${{ secrets.SSH_PUBLIC_KEY }}
           COMPARTMENT: ${{ secrets.OCI_TENANCY_OCID }}
-        run: bash scripts/try_launch.sh
+          MAX_MINUTES: "340"
+          INTERVAL: "180"
+          BOOT_GB: "200"
+        run: bash scripts/try_launch_loop.sh
