@@ -4,6 +4,9 @@ on:
     - cron: "0 */12 * * *"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 concurrency:
   group: oracle-vm-launch
   cancel-in-progress: false
@@ -43,6 +46,8 @@ jobs:
           IMAGE_ID: ${{ secrets.OCI_IMAGE_ID }}
           SSH_PUB: ${{ secrets.SSH_PUBLIC_KEY }}
           COMPARTMENT: ${{ secrets.OCI_TENANCY_OCID }}
+          SEGMENT: "${{ matrix.segment }}"
+          STATUS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MAX_MINUTES: "345"
           INTERVAL: "180"
           BOOT_GB: "200"
