@@ -1,14 +1,9 @@
 # Oracle VM Launch — Live Status
 
-Updated: 2026-12-21T19:33:28Z
-Segment: 1 · Attempts this segment: 60 · Success: 0
+Updated: 2026-12-21T19:57:03Z
+Segment: 1 · Attempts this segment: 65 · Success: 0
 
 ```
-18:39:54Z try 49 OUT_OF_CAPACITY
-18:44:37Z try 50 OUT_OF_CAPACITY
-18:49:20Z try 51 OUT_OF_CAPACITY
-18:54:02Z try 52 OUT_OF_CAPACITY
-18:58:45Z try 53 OUT_OF_CAPACITY
 19:03:28Z try 54 OUT_OF_CAPACITY
 19:08:11Z try 55 OUT_OF_CAPACITY
 19:12:56Z try 56 OUT_OF_CAPACITY
@@ -16,4 +11,9 @@ Segment: 1 · Attempts this segment: 60 · Success: 0
 19:22:21Z try 58 OUT_OF_CAPACITY
 19:27:03Z try 59 OUT_OF_CAPACITY
 19:31:46Z try 60 OUT_OF_CAPACITY
+19:36:30Z try 61 OUT_OF_CAPACITY
+19:41:13Z try 62 OUT_OF_CAPACITY
+19:45:55Z try 63 OUT_OF_CAPACITY
+19:50:38Z try 64 OUT_OF_CAPACITY
+19:55:21Z try 65 RATE_LIMITED backoff=180s
 ```
