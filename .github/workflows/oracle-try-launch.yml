@@ -1,13 +1,22 @@
-name: Oracle VM Launch (LIVE LOOP)
+name: Oracle VM Launch (24x7 CHAIN)
 on:
   schedule:
-    - cron: "0 */6 * * *"      # har 6 ghante — andar loop 5h40m chalta hai
+    - cron: "0 */12 * * *"
   workflow_dispatch:
 
+concurrency:
+  group: oracle-vm-launch
+  cancel-in-progress: false
+
 jobs:
-  try-launch:
+  chain:
     runs-on: ubuntu-latest
-    timeout-minutes: 360        # 6 ghante max job
+    timeout-minutes: 355
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        segment: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -28,13 +37,13 @@ jobs:
           key_file=$HOME/.oci/key.pem
           EOF
           chmod 600 "$HOME/.oci/config"
-      - name: Retry loop (5h40m)
+      - name: Segment ${{ matrix.segment }} / 4 — retry loop
         env:
           SUBNET_ID: ${{ secrets.OCI_SUBNET_ID }}
           IMAGE_ID: ${{ secrets.OCI_IMAGE_ID }}
           SSH_PUB: ${{ secrets.SSH_PUBLIC_KEY }}
           COMPARTMENT: ${{ secrets.OCI_TENANCY_OCID }}
-          MAX_MINUTES: "340"
+          MAX_MINUTES: "345"
           INTERVAL: "180"
           BOOT_GB: "200"
         run: bash scripts/try_launch_loop.sh
