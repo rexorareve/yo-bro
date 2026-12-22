@@ -49,6 +49,7 @@ jobs:
           SEGMENT: "${{ matrix.segment }}"
           STATUS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MAX_MINUTES: "345"
-          INTERVAL: "180"
+          INTERVAL: "120"
+          BURST_INTERVAL: "60"
           BOOT_GB: "200"
         run: bash scripts/try_launch_loop.sh
