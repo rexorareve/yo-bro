@@ -3,10 +3,17 @@ set -uo pipefail
 NAME="${NAME:-rexorareve-oci}"
 AD="${AD:-vTIl:AP-HYDERABAD-1-AD-1}"
 MAX_MIN="${MAX_MINUTES:-340}"
-INTERVAL="${INTERVAL:-180}"
+INTERVAL="${INTERVAL:-120}"          # normal mode: 2 min
+BURST_INTERVAL="${BURST_INTERVAL:-60}"  # off-peak: 1 min
 BOOT_GB="${BOOT_GB:-200}"
 ATTEMPT_LOG="/tmp/attempts.log"; touch "$ATTEMPT_LOG"
 START=$(date +%s); DEADLINE=$(( START + MAX_MIN*60 )); n=0; backoff=0; ok=0
+
+# ---- off-peak window: 20:30–01:00 UTC  =  02:00–06:30 IST ----
+in_burst() {
+  local t=$(( 10#$(date -u +%H) * 60 + 10#$(date -u +%M) ))
+  [ "$t" -ge 1230 ] || [ "$t" -le 60 ]   # >=20:30 UTC  OR  <=01:00 UTC
+}
 
 any_a1() {
   python3 - <<'PY'
@@ -25,34 +32,36 @@ PY
 
 push_status() {
   [ -z "${STATUS_TOKEN:-}" ] && return 0
-  local body summary
+  local mode="$1" body summary
   summary=$(tail -12 "$ATTEMPT_LOG")
   body=$(printf '%s\n' \
     "# Oracle VM Launch — Live Status" "" \
     "Updated: $(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-    "Segment: $SEGMENT · Attempts this segment: $n · Success: $ok" "" \
+    "Segment: $SEGMENT · Attempts: $n · Mode: **$mode** · Success: $ok" \
+    "Off-peak burst: 02:00–06:30 IST (20:30–01:00 UTC)" "" \
     '```' "$summary" '```' | base64 -w0)
   local sha
   sha=$(curl -s -H "Authorization: Bearer $STATUS_TOKEN" \
     "https://api.github.com/repos/${GITHUB_REPOSITORY}/contents/STATUS.md" \
-    | python3 -c "import sys,json;d=json.load(sys.stdin);print(d.get('sha',''))" 2>/dev/null)
-  local payload
+    | python3 -c "import sys,json;print(json.load(sys.stdin).get('sha',''))" 2>/dev/null)
   if [ -n "$sha" ]; then
-    payload=$(printf '{"message":"status: attempt %s","content":"%s","branch":"main","sha":"%s"}' "$n" "$body" "$sha")
+    curl -s -o /dev/null -X PUT -H "Authorization: Bearer $STATUS_TOKEN" -H "Accept: application/vnd.github+json" \
+      "https://api.github.com/repos/${GITHUB_REPOSITORY}/contents/STATUS.md" \
+      -d "$(printf '{"message":"status: attempt %s (%s)","content":"%s","branch":"main","sha":"%s"}' "$n" "$mode" "$body" "$sha")" || true
   else
-    payload=$(printf '{"message":"status: attempt %s","content":"%s","branch":"main"}' "$n" "$body")
+    curl -s -o /dev/null -X PUT -H "Authorization: Bearer $STATUS_TOKEN" -H "Accept: application/vnd.github+json" \
+      "https://api.github.com/repos/${GITHUB_REPOSITORY}/contents/STATUS.md" \
+      -d "$(printf '{"message":"status: attempt %s (%s)","content":"%s","branch":"main"}' "$n" "$mode" "$body")" || true
   fi
-  curl -s -o /dev/null -X PUT -H "Authorization: Bearer $STATUS_TOKEN" \
-    -H "Accept: application/vnd.github+json" \
-    "https://api.github.com/repos/${GITHUB_REPOSITORY}/contents/STATUS.md" -d "$payload" || true
 }
 
-echo "=== SEGMENT ${SEGMENT:-?} START $(date -u +%H:%M:%SZ) | ${MAX_MIN}m | ${INTERVAL}s | ${BOOT_GB}GB ===" | tee -a "$ATTEMPT_LOG"
+echo "=== SEGMENT ${SEGMENT:-?} START $(date -u +%H:%M:%SZ) | ${MAX_MIN}m | normal=${INTERVAL}s burst=${BURST_INTERVAL}s | ${BOOT_GB}GB ===" | tee -a "$ATTEMPT_LOG"
 
 while [ "$(date +%s)" -lt "$DEADLINE" ]; do
   if EXIST=$(any_a1); then
-    echo "ALREADY EXISTS: $EXIST" | tee -a "$ATTEMPT_LOG"; push_status; exit 0
+    echo "ALREADY EXISTS: $EXIST" | tee -a "$ATTEMPT_LOG"; push_status "done"; exit 0
   fi
+  if in_burst; then MODE="burst"; INT="$BURST_INTERVAL"; else MODE="normal"; INT="$INTERVAL"; fi
   n=$((n+1)); TS=$(date -u +%H:%M:%SZ)
   OUT=$(oci compute instance launch \
     --compartment-id "$COMPARTMENT" --availability-domain "$AD" \
@@ -62,18 +71,18 @@ while [ "$(date +%s)" -lt "$DEADLINE" ]; do
     --boot-volume-size-in-gbs "$BOOT_GB" \
     --metadata "{\"ssh_authorized_keys\":\"$SSH_PUB\"}" --output json 2>&1)
   if echo "$OUT" | grep -q '"id"'; then
-    ok=$((ok+1)); echo "$TS SUCCESS attempt $n" | tee -a "$ATTEMPT_LOG"; push_status; exit 0
+    ok=$((ok+1)); echo "$TS SUCCESS attempt $n [$MODE]" | tee -a "$ATTEMPT_LOG"; push_status "$MODE"; exit 0
   elif echo "$OUT" | grep -qi "capacity"; then
-    echo "$TS try $n OUT_OF_CAPACITY" | tee -a "$ATTEMPT_LOG"; backoff=0
+    echo "$TS try $n [$MODE] OUT_OF_CAPACITY" | tee -a "$ATTEMPT_LOG"; backoff=0
   elif echo "$OUT" | grep -qi "TooManyRequests\|too many"; then
-    backoff=$(( backoff + 180 )); [ $backoff -gt 900 ] && backoff=900
-    echo "$TS try $n RATE_LIMITED backoff=${backoff}s" | tee -a "$ATTEMPT_LOG"
+    backoff=$(( backoff + 120 )); [ $backoff -gt 600 ] && backoff=600
+    echo "$TS try $n [$MODE] RATE_LIMITED backoff=${backoff}s" | tee -a "$ATTEMPT_LOG"
   else
-    echo "$TS try $n OTHER" | tee -a "$ATTEMPT_LOG"; echo "$OUT" | head -6 | tee -a "$ATTEMPT_LOG"; backoff=0
+    echo "$TS try $n [$MODE] OTHER" | tee -a "$ATTEMPT_LOG"; echo "$OUT" | head -5 | tee -a "$ATTEMPT_LOG"; backoff=0
   fi
-  [ $(( n % 5 )) -eq 0 ] && push_status
-  sleep $(( INTERVAL + backoff ))
+  [ $(( n % 5 )) -eq 0 ] && push_status "$MODE"
+  sleep $(( INT + backoff ))
 done
 echo "=== SEGMENT ${SEGMENT:-?} END $(date -u +%H:%M:%SZ) attempts=$n ===" | tee -a "$ATTEMPT_LOG"
-push_status
+push_status "segment-end"
 exit 0
