@@ -1,15 +1,10 @@
 # Oracle VM Launch — Live Status
 
-Updated: 2026-12-25T04:16:17Z
-Segment: 4 · Attempts: 85 · Mode: **normal** · Success: 0
+Updated: 2026-12-25T04:34:51Z
+Segment: 4 · Attempts: 90 · Mode: **normal** · Success: 0
 Off-peak burst: 02:00–06:30 IST (20:30–01:00 UTC)
 
 ```
-03:33:44Z try 74 [normal] OUT_OF_CAPACITY
-03:37:27Z try 75 [normal] OUT_OF_CAPACITY
-03:41:11Z try 76 [normal] OUT_OF_CAPACITY
-03:44:54Z try 77 [normal] OUT_OF_CAPACITY
-03:48:37Z try 78 [normal] OUT_OF_CAPACITY
 03:52:19Z try 79 [normal] OUT_OF_CAPACITY
 03:56:02Z try 80 [normal] OUT_OF_CAPACITY
 03:59:46Z try 81 [normal] OUT_OF_CAPACITY
@@ -17,4 +12,9 @@ Off-peak burst: 02:00–06:30 IST (20:30–01:00 UTC)
 04:07:11Z try 83 [normal] OUT_OF_CAPACITY
 04:10:52Z try 84 [normal] OUT_OF_CAPACITY
 04:14:35Z try 85 [normal] OUT_OF_CAPACITY
+04:18:20Z try 86 [normal] OUT_OF_CAPACITY
+04:22:02Z try 87 [normal] OUT_OF_CAPACITY
+04:25:43Z try 88 [normal] OUT_OF_CAPACITY
+04:29:27Z try 89 [normal] OUT_OF_CAPACITY
+04:33:10Z try 90 [normal] OUT_OF_CAPACITY
 ```
