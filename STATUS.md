@@ -1,20 +1,19 @@
 # Oracle VM Launch — Live Status
 
-Updated: 2026-12-26T21:19:22Z
-Segment: 3 · Attempts: 94 · Mode: **segment-end** · Success: 0
+Updated: 2026-12-26T21:57:35Z
+Segment: 4 · Attempts: 10 · Mode: **burst** · Success: 0
 Off-peak burst: 02:00–06:30 IST (20:30–01:00 UTC)
 
 ```
-20:39:39Z try 84 [burst] OUT_OF_CAPACITY
-20:42:21Z try 85 [burst] RATE_LIMITED backoff=120s
-20:47:05Z try 86 [burst] OUT_OF_CAPACITY
-20:49:45Z try 87 [burst] RATE_LIMITED backoff=120s
-20:54:29Z try 88 [burst] OUT_OF_CAPACITY
-20:57:10Z try 89 [burst] RATE_LIMITED backoff=120s
-21:01:52Z try 90 [burst] OUT_OF_CAPACITY
-21:04:36Z try 91 [burst] RATE_LIMITED backoff=120s
-21:09:18Z try 92 [burst] OUT_OF_CAPACITY
-21:11:59Z try 93 [burst] RATE_LIMITED backoff=120s
-21:16:40Z try 94 [burst] OUT_OF_CAPACITY
-=== SEGMENT 3 END 21:19:22Z attempts=94 ===
+=== SEGMENT 4 START 21:20:12Z | 345m | normal=120s burst=60s | 200GB ===
+21:20:14Z try 1 [burst] OUT_OF_CAPACITY
+21:22:55Z try 2 [burst] RATE_LIMITED backoff=120s
+21:27:37Z try 3 [burst] OUT_OF_CAPACITY
+21:30:19Z try 4 [burst] RATE_LIMITED backoff=120s
+21:35:01Z try 5 [burst] OUT_OF_CAPACITY
+21:41:04Z try 6 [burst] OUT_OF_CAPACITY
+21:43:47Z try 7 [burst] RATE_LIMITED backoff=120s
+21:48:30Z try 8 [burst] OUT_OF_CAPACITY
+21:51:11Z try 9 [burst] RATE_LIMITED backoff=120s
+21:55:54Z try 10 [burst] OUT_OF_CAPACITY
 ```
