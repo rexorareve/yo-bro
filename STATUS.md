@@ -1,16 +1,11 @@
 # Oracle VM Launch — Live Status
 
-Updated: 2026-12-30T05:34:15Z
-Segment: 1 · Attempts: 85 · Mode: **normal** · Success: 0
+Updated: 2026-12-30T05:52:50Z
+Segment: 1 · Attempts: 90 · Mode: **normal** · Success: 0
 Fault domains: FD-1 / FD-2 / FD-3 rotated · Size: 2 OCPU / 12 GB · Boot: 200 GB
 Off-peak burst: 02:00–06:30 IST (20:30–01:00 UTC)
 
 ```
-04:51:45Z try 74 [normal] FAULT-DOMAIN-2 OUT_OF_CAPACITY
-04:55:28Z try 75 [normal] FAULT-DOMAIN-3 OUT_OF_CAPACITY
-04:59:11Z try 76 [normal] FAULT-DOMAIN-1 OUT_OF_CAPACITY
-05:02:52Z try 77 [normal] FAULT-DOMAIN-2 OUT_OF_CAPACITY
-05:06:35Z try 78 [normal] FAULT-DOMAIN-3 OUT_OF_CAPACITY
 05:10:17Z try 79 [normal] FAULT-DOMAIN-1 OUT_OF_CAPACITY
 05:13:59Z try 80 [normal] FAULT-DOMAIN-2 OUT_OF_CAPACITY
 05:17:43Z try 81 [normal] FAULT-DOMAIN-3 OUT_OF_CAPACITY
@@ -18,4 +13,9 @@ Off-peak burst: 02:00–06:30 IST (20:30–01:00 UTC)
 05:25:08Z try 83 [normal] FAULT-DOMAIN-2 OUT_OF_CAPACITY
 05:28:51Z try 84 [normal] FAULT-DOMAIN-3 OUT_OF_CAPACITY
 05:32:34Z try 85 [normal] FAULT-DOMAIN-1 OUT_OF_CAPACITY
+05:36:18Z try 86 [normal] FAULT-DOMAIN-2 OUT_OF_CAPACITY
+05:40:00Z try 87 [normal] FAULT-DOMAIN-3 OUT_OF_CAPACITY
+05:43:44Z try 88 [normal] FAULT-DOMAIN-1 OUT_OF_CAPACITY
+05:47:26Z try 89 [normal] FAULT-DOMAIN-2 OUT_OF_CAPACITY
+05:51:09Z try 90 [normal] FAULT-DOMAIN-3 OUT_OF_CAPACITY
 ```
